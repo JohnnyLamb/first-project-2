@@ -1,0 +1,714 @@
+{
+  "prd": {
+    "title": "This is the first PRD",
+    "content": "Stakeholders\n• • Speaker 1 (Client representative; appears to be Operations/Legal liaison\nresponsible for suit authorization process and client portal sunsetting)\n• • Jeffrey Swanson (Solution architect/developer; evaluating feasibility and\ndesign of new web-based suit authorization workflow)\n• • Client legal department (internal stakeholder; end users of suit\nauthorizations)\n• • External clients (e.g., UC Health; reviewers/approvers/deniers of suit\nauthorizations)\n• • Attorneys/AG (regulatory/legal oversight; concern about affidavits vs\nexplicit suit authorizations)\nClient / Jurisdiction\n• • Client: Not explicitly named; references include UC Health and counties\n(e.g., Weld County) with specific preferences\n• • Jurisdiction considerations: Weld County prefers explicit suit\nauthorization documentation over affidavits\nMeeting Attendees and Roles\n• • Speaker 1: Client-side lead initiating requirements; oversees current portal\nprocess and desired replacement; accountable for legal workflow and cost savings\n• • Jeffrey Swanson: Technical lead/engineer; proposing architecture,\nevaluating e-sign options, suggesting temporary access link approach\nRequirements\nFunctional Requirements\n• • Provide a secure web page for suit authorizations to replace the current\n“Client Access Web” portal function.\n• • Allow clients to review a batch/list of queued accounts for legal action\n(e.g., 50–100 accounts) in a single session.\n• • Enable per-account actions: Approve or Deny (two checkboxes or\nequivalent controls).\n\n• • Enable per-account actions: Approve or Deny (two checkboxes or\nequivalent controls).\n• • Generate a PDF suit authorization document upon approval with applied\ne-signature.\n• • Store generated PDFs into the client’s shared file server/Disk Server (used\nfor scanned/electronic documents), then purge temporary storage.\n• • Support a temporary access link flow:\n◦ ◦ Send a single email containing a unique, expiring link per\nrecipient.\n◦ ◦ Upon link access, present all pending accounts for that client/user.\n◦ ◦ Allow multiple approvals/denials in one session.\n◦ ◦ Allow return later with a new link if needed.\n• • Capture explicit user consent to use their e-signature (checkbox or\nacknowledgment) prior to allowing approve/deny actions.\n• • Allow users to adopt an e-signature at account setup:\n◦ ◦ Generic e-signature or uploaded image to be attached to the user\nprofile.\n◦ ◦ Signature applied automatically to approved authorization PDFs.\n• • Provide reminders/notifications for outstanding authorizations (sense of\nurgency tied to expiration).\n• • Admin capabilities:\n◦ ◦ Upload/queue accounts for client review.\n◦ ◦ Configure templates for suit authorization PDFs (client-specific\ntemplates supported).\n◦ ◦ Manage link expirations and regenerate links.\n• • Auditability:\n◦ ◦ Record who approved/denied, timestamps, IP, link ID, and consent\nacknowledgment.\n◦ ◦ Maintain an approval/denial log accessible to legal department.\nNonfunctional Requirements\n• • Security: Secure access via expiring links; encrypt data in transit; protect\ntemporary storage; enforce consent.\n• • Usability: Minimal friction; single session batch processing; clear\napprove/deny controls; simple signature setup.\n\n• • Usability: Minimal friction; single session batch processing; clear\napprove/deny controls; simple signature setup.\n• • Scalability: Support batches up to at least 100 accounts per client session;\nmultiple concurrent client sessions.\n• • Reliability: Ensure generated PDFs and logs are accurate and delivered to\nfile server; robust link expiration handling.\n• • Maintainability: Template-driven PDF generation; modular e-signature\ncomponent; easy configuration for clients.\n• • Cost Efficiency: Reduce or eliminate $9 per-signature fees (target $12k–\n$18k annual savings).\nData Requirements\n• • Account data fields needed for review (examples inferred):\n◦ ◦ Debtor name (e.g., “Blake Betcher”), balance (e.g., $1,000), status,\nindicators confirming pre-checks completed.\n\n• • Client/user profile data:\n◦ ◦ Name, organization (e.g., UC Health), email, role/authorization\nlevel, e-signature artifact (generic or uploaded image).\n\n• • Authorization decision records:\n◦ ◦ Approve/Deny per account, consent checkbox status, timestamp,\nuser identifier, session/link identifier.\n• • PDF template data:\n◦ ◦ Client-specific suit authorization template; merge fields populated\nfrom account and user data.\n• • Storage metadata:\n◦ ◦ File paths, document IDs, archival flags for Disk Server; purge\nconfirmation of temp storage.\n• • Data format and sources:\n◦ ◦ Input: Account lists produced by client’s collections system\n(format not specified; likely CSV/JSON/internal DB).\n◦ ◦ Output: PDF authorization documents; log entries (JSON/DB);\nemail/link metadata.\n◦ ◦ Storage: Client shared file server/Disk Server for final PDFs;\ntemporary cloud storage for processing (to be purged).\n\nUser Interface Requirements\n• • Landing page via expiring link displaying:\n◦ ◦ Client identity and consent notice for e-signature usage.\n\n◦ ◦ Client identity and consent notice for e-signature usage.\n◦ ◦ Batch list/grid of pending accounts with clear per-item Approve/\nDeny controls.\n◦ ◦ Ability to select all/approve all (if permitted) and bulk actions.\n◦ ◦ Filters/sorting (optional; helpful for large batches).\n◦ ◦ Status indicators for decisions made in-session.\n• • Consent step:\n◦ ◦ Checkbox/text confirming user consents to use adopted e-signature\nbefore proceeding.\n\n• • Signature setup (first-time or profile):\n◦ ◦ Simple flow to adopt generic e-signature or upload a signature\nimage.\n\n• • Confirmation:\n◦ ◦ Post-approval confirmation per account; visual cue that PDF was\ngenerated and queued for storage.\n\n• • Error handling:\n◦ ◦ Clear messaging for expired links; option to request a new link.\n◦ ◦ Validation for missing consent; prevent approve/deny until consent\ncaptured.\nPerformance Requirements\n• • Page load: Under 2 seconds for batches up to 100 accounts.\n• • Actions: Approve/Deny response and visual update under 300 ms; PDF\ngeneration under 3 seconds per item (asynchronous acceptable with queued\nconfirmation).\n• • Throughput: Handle multiple clients concurrently (baseline 50 concurrent\nsessions) without degradation.\n• • Link expiration handling: Immediate invalidation upon expiration; new\nlink issuance within 1 minute of request.\nSecurity Requirements\n• • Transport security: HTTPS/TLS for all web interactions.\n• • Access control: Unique, expiring, single-use or time-bound access tokens\ntied to user/client; no persistent login required.\n\n• • Access control: Unique, expiring, single-use or time-bound access tokens\ntied to user/client; no persistent login required.\n• • Consent capture: Mandatory consent checkbox with recorded audit trail\nprior to approvals.\n• • Data minimization: Only necessary account data shown; no sensitive tax/\nFTI present (explicitly stated: no FTI requirement).\n• • Storage security:\n◦ ◦ Encrypt temp storage (if used); purge after successful transfer to\nDisk Server.\n◦ ◦ Controlled write-only channel to client’s shared file server within\ntheir virtual system.\n• • Audit logs:\n◦ ◦ Immutable logging of actions; include user ID, timestamp, IP,\ntoken ID, consent status.\n• • Signature integrity:\n◦ ◦ Bind signature and approval metadata within PDF (e.g., embedded\nsignature image plus metadata/stamp).\nRegulatory and Compliance Requirements\n• • E-signature standards:\n◦ ◦ Align with ESIGN and UETA principles (consent, intent to sign,\nassociation of signature with record, retention).\n◦ ◦ Client’s legal team responsible for ongoing compliance review and\nupdates.\n\n• • Jurisdictional requirements:\n◦ ◦ Counties like Weld County require explicit suit authorization\ndocumentation (not affidavits); system must produce compliant artifacts.\n\n• • Record retention:\n◦ ◦ Maintain logs and PDFs per client/legal retention policies;\naccessible and reproducible for court or audit.\n\nAssumptions and Constraints\nAssumptions\n• • No FTI data involved; data shown does not trigger federal tax information\nconstraints.\n\n• • Clients prefer batch review vs. individual email approvals.\n• • Client’s shared file server/Disk Server is accessible for automated\ndocument deposit from the web system.\n• • Client will provide suit authorization PDF templates and any merge field\nmappings.\n• • Client legal department will validate and maintain e-signature legal\ncompliance standards.\n• • Temporary link approach is acceptable to clients and meets security needs\nwithout full login accounts.\nConstraints\n• • Current portal (“Client Access Web”) must be sunset; only suit\nauthorization function is retained until replacement is live.\n• • Cost pressure to avoid per-signature services like DocuSign (~$9/\nsignature).\n• • Time sensitivity: Desired “asap” (stated as “two years ago”); demo\nprioritization over full DNS/subdomain integration initially.\n• • Existing systems integration: Must fit within client’s virtual environment\nand file server workflows; minimal disruption.\n• • Some clients use billing indicators and may have differing capabilities;\nsolution must accommodate varied client tech maturity.\nDefinitions\n• • Suit Authorization: Client’s explicit approval assigning accounts to the\nagency for legal action (lawsuit) to secure debt.\n• • Assign: Formal client action transferring or authorizing accounts for legal\nprocessing; emphasized as legally important.\n• • E-signature: Electronic signature associated with the approving user,\nindicating consent and intent to sign the authorization.\n• • Temporary Link: Time-limited, unique URL granting access to batch\nauthorization page without full login.\n• • Disk Server: Client’s storage location for scanned/electronic documents\nused by collections/legal workflows.\n• • Affidavit: Previously used sworn statement; insufficient for some\njurisdictions requiring explicit suit authorizations.\n\n• • Affidavit: Previously used sworn statement; insufficient for some\njurisdictions requiring explicit suit authorizations.\nTerms requiring clarification:\n• • “Billing indicators”: How they influence approval workflows and what\ndata is shown.\n• • “Client Access Web”: Technical stack, data format, and exact functions to\nreplicate.\n• • “AG issue”: Nature of the attorney general/legal concern and specific\ncompliance criteria triggered.\nGaps\n• • Client-called gaps/issues:\n◦ ◦ Current portal is insecure and must be sunset; only suit\nauthorization function keeps it alive.\n◦ ◦ Affidavits used instead of explicit suit authorizations led to legal\nconcerns (“warm water”); need compliant explicit authorizations.\n◦ ◦ Email-based DocuSign for large batches is impractical (too many\nemails).\n◦ ◦ DocuSign cost is high ($9/signature); desire to eliminate or reduce.\n• • Our system potential gaps/risks:\n◦ ◦ No existing internal e-signature service; need to build or integrate\nwith compliant libraries.\n◦ ◦ Legal compliance monitoring for e-signature standards needs client\nownership; risk if not maintained.\n◦ ◦ Reminders/notification workflow specifics not yet defined\n(frequency, content, escalation).\n◦ ◦ Audit and retention policies need explicit requirements (duration,\naccess, export).\n◦ ◦ Performance and scalability targets need validation with real batch\nsizes and client concurrency.\nDecisions and Action Items\n• • Decisions:\n◦ ◦ Prefer temporary expiring link access over full login accounts to\nreduce complexity while maintaining security.\n\n◦ ◦ Prefer temporary expiring link access over full login accounts to\nreduce complexity while maintaining security.\n◦ ◦ Generate client-specific PDF suit authorization upon approval with\napplied e-signature and consent acknowledgment.\n◦ ◦ Store final PDFs on client’s Disk Server and purge temp artifacts\npost-transfer.\n◦ ◦ Client legal team will be responsible for ongoing e-sign\ncompliance review.\n• • Action Items:\n◦ ◦ Client (Speaker 1) to send:\n▪ ▪ Screenshot of current portal (“Client Access Web”) suit\nauthorization screen.\n▪ ▪ Current suit authorization template(s) and desired merge\nfields.\n\n◦ ◦ Jeffrey to:\n▪ ▪ Draft a demo web page implementing expiring link access\nand batch approve/deny.\n▪ ▪ Evaluate/build internal e-signature component or identify\ncompliant libraries.\n▪ ▪ Outline storage workflow to client’s shared file server and\ntemp storage purge strategy.\n▪ ▪ Provide summary of notes and proposed approach.\n◦ ◦ Joint:\n▪ ▪ Define reminder/notification requirements (cadence,\ncontent, escalation).\n▪ ▪ Confirm audit log fields and retention requirements.\n▪ ▪ Validate jurisdictional requirements (e.g., Weld County)\nwith legal.\nSuggestions and Risks\n• • Suggestions:\n◦ ◦ Implement a consent banner with explicit ESIGN/UETA language\nand a required checkbox prior to actions.\n◦ ◦ Use tokenized, signed URLs with short lifetimes and optional IP\nbinding to reduce link misuse.\n\n◦ ◦ Use tokenized, signed URLs with short lifetimes and optional IP\nbinding to reduce link misuse.\n◦ ◦ Provide bulk approve/deny with safeguards (e.g., confirmation\nmodals, filters) to reduce user fatigue.\n◦ ◦ Asynchronous PDF generation with a completion queue and status\nindicators; email summary upon completion.\n◦ ◦ Add “Approve All Except Denied” persistence so partial work\nisn’t lost if link expires.\n• • Risks/ambiguity:\n◦ ◦ Legal compliance drift if e-sign standards change and aren’t\nmonitored by client legal team.\n◦ ◦ Integration complexity with shared file server (permissions,\nnetwork routes, automation reliability).\n◦ ◦ User identity assurance with temporary links (ensure strong\nassociation to the correct individual).\n◦ ◦ Potential variance in client needs (some use billing indicators);\nmay require feature flags or client-specific configurations.\n◦ ◦ Performance under large batches and concurrent clients needs load\ntesting before rollout.\n\nPerformance, Security, and Compliance Targets (Summary)\n• • Performance: Sub-2s initial load; sub-300ms action response; PDFs within\n~3s each (async acceptable).\n• • Security: HTTPS/TLS; expiring, unique links; consent capture and\nimmutable audit; encrypted temp storage; immediate purge post-transfer.\n• • Compliance: Align with ESIGN/UETA; produce explicit authorization\nPDFs meeting county requirements; maintain logs and retention per policy.",
+    "version": 1
+  },
+  "artifacts": {
+    "TICKETS": {
+      "tickets": [
+        {
+          "id": "TICKET-INFRA-1",
+          "type": "task",
+          "title": "Project Setup & Basic Web Server",
+          "estimate": "M",
+          "priority": "high",
+          "description": "Set up the core project structure, development environment, and a basic web server capable of serving static content and routing API requests.",
+          "dependencies": [],
+          "relatedFlowId": "",
+          "technicalNotes": "Choose a suitable tech stack (e.g., Next.js for full-stack, or separate FE/BE). Ensure proper `.env` management.",
+          "acceptanceCriteria": [
+            "New project repository initialized.",
+            "Basic web server (e.g., Node.js with Express, Python with Flask/Django, or Go with Gin) is configured and running.",
+            "Frontend framework (e.g., React, Vue, Angular) boilerplate is set up.",
+            "Hello world page is accessible via a browser."
+          ]
+        },
+        {
+          "id": "TICKET-INFRA-2",
+          "type": "task",
+          "title": "Database Schema Design & Setup",
+          "estimate": "M",
+          "priority": "high",
+          "description": "Design and implement the initial database schema to store account data, client/user profiles, e-signature artifacts, authorization decisions, and link metadata.",
+          "dependencies": [
+            "TICKET-INFRA-1"
+          ],
+          "relatedFlowId": "",
+          "technicalNotes": "Consider foreign key relationships. Ensure proper indexing for performance.",
+          "acceptanceCriteria": [
+            "Database (e.g., PostgreSQL, MySQL) instance is provisioned.",
+            "Tables created for: `Accounts`, `Clients`, `Users`, `ESignatures`, `AuthorizationDecisions`, `AccessLinks`, `AuditLog`.",
+            "Basic ORM (e.g., Prisma, Sequelize, SQLAlchemy) configured and connected to the database.",
+            "Seed data can be inserted for testing."
+          ]
+        }
+      ]
+    },
+    "USER_FLOWS": {
+      "flows": [
+        {
+          "id": "flow-client-001",
+          "name": "Client Approver: Access Suit Authorizations via Temporary Link",
+          "actor": "Client Approver (External Client)",
+          "steps": [
+            {
+              "action": "User opens the email containing the temporary access link.",
+              "system": "Email client displays the email with the unique link.",
+              "outcome": "User sees the temporary access link.",
+              "stepNumber": 1
+            },
+            {
+              "action": "User clicks the temporary access link.",
+              "system": "System (web application) receives the request, validates the link (uniqueness, expiration, user/client association) (FEA-005), and initiates secure session (HTTPS).",
+              "outcome": "User is redirected to the Suit Authorization Portal landing page.",
+              "stepNumber": 2
+            },
+            {
+              "action": "User views the landing page, displaying client identity and an e-signature consent notice.",
+              "system": "System displays the batch review page",
+              "outcome": "Landing page with client identity and e-signature consent notice is displayed.",
+              "stepNumber": 3
+            }
+          ],
+          "trigger": "Client receives an email with a temporary access link for pending suit authorizations.",
+          "description": "The main flow for a Client Approver to access the secure web page for suit authorizations using a unique, expiring email link, and provide e-signature consent."
+        }
+      ]
+    },
+    "DESIGN_SPEC": {
+      "features": [
+        {
+          "id": "FEA-001",
+          "name": "",
+          "priority": "P0",
+          "description": "",
+          "userStories": []
+        },
+        {
+          "id": "FEA-002",
+          "name": "test Batch Account Review & Action",
+          "priority": "P0",
+          "description": "Allow clients to review a batch (50-100 accounts) of queued accounts and perform per-account Approve/Deny actions in a single session.",
+          "userStories": [
+            "As a Client Approver, I want to review a list of 50-100 queued accounts in a single session so that I can efficiently process approvals.",
+            "As a Client Approver, I want to approve or deny individual accounts within the batch so that I have granular control over legal actions."
+          ]
+        },
+        {
+          "id": "FEA-004",
+          "name": "PDF Storage and Temporary Purge",
+          "priority": "P0",
+          "description": "Store generated PDFs to the client’s shared file server/Disk Server and automatically purge temporary storage.",
+          "userStories": [
+            "As the System, I want to store generated PDFs on the client's shared file server and purge temporary storage so that documents are securely archived and sensitive data is removed."
+          ]
+        },
+        {
+          "id": "FEA-005",
+          "name": "Temporary Access Link Workflow",
+          "priority": "P0",
+          "description": "Implement a system to send unique, expiring links via email, allowing access to pending accounts without persistent login. Users can return later with a new link if needed.",
+          "userStories": [
+            "As a Client Approver, I want to receive a unique, expiring link via email to access pending authorizations so that I don't need a persistent login.",
+            "As a Client Approver, I want to be able to return later with a new link if needed to complete my outstanding authorizations."
+          ]
+        },
+        {
+          "id": "FEA-006",
+          "name": "E-Signature Consent Capture",
+          "priority": "P0",
+          "description": "Require explicit user consent (checkbox/acknowledgment) to use their e-signature prior to allowing approve/deny actions, with an audit trail.",
+          "userStories": [
+            "As a Client Approver, I want to explicitly consent to use my e-signature before approving/denying so that my actions are legally binding and auditable."
+          ]
+        },
+        {
+          "id": "FEA-007",
+          "name": "E-Signature Adoption and Management",
+          "priority": "P0",
+          "description": "Allow users to adopt a generic e-signature or upload an image during account setup/profile management, which is then automatically applied to approved PDFs.",
+          "userStories": [
+            "As a Client Approver, I want to adopt a generic e-signature or upload an image during setup so that my signature can be automatically applied to authorization PDFs."
+          ]
+        },
+        {
+          "id": "FEA-008",
+          "name": "Admin: Account Queue and Template Management",
+          "priority": "P0",
+          "description": "Provide administrative capabilities to upload/queue accounts for client review and configure client-specific templates for PDF generation.",
+          "userStories": [
+            "As an Internal Legal Admin, I want to upload and queue accounts for client review so that clients can process them.",
+            "As an Internal Legal Admin, I want to configure client-specific templates for suit authorization PDFs so that different client requirements are met."
+          ]
+        },
+        {
+          "id": "FEA-009",
+          "name": "Admin: Link Expiration and Regeneration",
+          "priority": "P0",
+          "description": "Provide administrative capabilities to manage and regenerate temporary access links for clients.",
+          "userStories": [
+            "As an Internal Legal Admin, I want to manage and regenerate temporary access links so that clients can always access their pending authorizations."
+          ]
+        },
+        {
+          "id": "FEA-010",
+          "name": "Auditability and Logging",
+          "priority": "P0",
+          "description": "Record who approved/denied, timestamps, IP, link ID, and consent acknowledgment. Maintain an immutable approval/denial log accessible to the legal department.",
+          "userStories": [
+            "As an Internal Legal Admin, I want all approval/denial actions, timestamps, IPs, link IDs, and consent acknowledgments recorded so that there is a complete audit trail.",
+            "As the Legal Department, I want an accessible approval/denial log so that I can review past decisions for compliance and evidence."
+          ]
+        },
+        {
+          "id": "FEA-011",
+          "name": "Reminders and Notifications",
+          "priority": "P1",
+          "description": "Send reminders/notifications for outstanding authorizations, with a sense of urgency tied to expiration.",
+          "userStories": [
+            "As a Client Approver, I want to receive reminders for outstanding authorizations so that I don't miss deadlines and actions are completed in time."
+          ]
+        },
+        {
+          "id": "FEA-012",
+          "name": "Bulk Action Controls & Filtering",
+          "priority": "P1",
+          "description": "Provide user interface controls for bulk approve/deny actions (e.g., 'Approve All', 'Select All') and optional filters/sorting for large batches.",
+          "userStories": [
+            "As a Client Approver, I want to select all or approve all accounts, and use filters/sorting so that I can efficiently manage large batches and reduce fatigue.",
+            "As a Client Approver, I want the system to remember my partial work ('Approve All Except Denied') if my link expires so that I don't lose progress."
+          ]
+        },
+        {
+          "id": "FEA-013",
+          "name": "Clear Error Handling and Feedback",
+          "priority": "P1",
+          "description": "Provide clear messaging for expired links (with an option to request a new one), validation for missing consent, and visual confirmation post-approval.",
+          "userStories": [
+            "As a Client Approver, I want clear error messages for expired links and missing consent so that I understand what went wrong and how to proceed.",
+            "As a Client Approver, I want visual confirmation post-approval that the PDF was generated and queued for storage so that I know my action was successful."
+          ]
+        }
+      ],
+      "overview": {
+        "purpose": "To provide a secure, cost-efficient, and legally compliant web-based workflow for clients to review and authorize accounts for legal action, replacing the legacy 'Client Access Web' portal functionality and eliminating expensive per-signature fees.",
+        "productName": "Client Suit Authorization Portal",
+        "targetUsers": [
+          "External Clients (e.g., UC Health - approvers/deniers)",
+          "Internal Client Legal Department (administrators, auditors)",
+          "Client Operations/Legal Liaisons (system owners, process managers)"
+        ],
+        "successMetrics": [
+          "Reduce or eliminate $9 per-signature fees, targeting $12k–$18k annual savings.",
+          "Successfully sunset the 'Client Access Web' portal's suit authorization function.",
+          "Produce explicit suit authorization documentation compliant with jurisdictional requirements (e.g., Weld County), avoiding affidavits.",
+          "Achieve page load times under 2 seconds for batches up to 100 accounts.",
+          "Ensure Approve/Deny action response and visual updates under 300 ms.",
+          "Generate PDFs under 3 seconds per item (asynchronous acceptable).",
+          "Handle at least 50 concurrent client sessions without performance degradation."
+        ]
+      },
+      "assumptions": [
+        "No FTI data involved; data shown does not trigger federal tax information constraints.",
+        "Clients prefer batch review vs. individual email approvals.",
+        "Client’s shared file server/Disk Server is accessible for automated document deposit from the web system.",
+        "Client will provide suit authorization PDF templates and any merge field mappings.",
+        "Client legal department will validate and maintain e-signature legal compliance standards.",
+        "Temporary link approach is acceptable to clients and meets security needs without full login accounts."
+      ],
+      "constraints": [
+        "Current portal ('Client Access Web') must be sunset; only suit authorization function is retained until replacement is live.",
+        "Cost pressure to avoid per-signature services like DocuSign (~$9/signature).",
+        "Time sensitivity: Desired 'asap' ('two years ago'); demo prioritization over full DNS/subdomain integration initially.",
+        "Existing systems integration: Must fit within client’s virtual environment and file server workflows; minimal disruption.",
+        "Solution must accommodate varied client tech maturity and potential use of 'billing indicators'.",
+        "No existing internal e-signature service; requires build or integration.",
+        "Client legal department responsible for ongoing e-signature legal compliance review."
+      ],
+      "userPersonas": [
+        {
+          "name": "Alex Chen, Client Approver",
+          "role": "Legal/Operations Manager at UC Health",
+          "goals": [
+            "Efficiently review and approve/deny large batches of accounts for legal action.",
+            "Ensure all authorizations are legally binding and compliant with jurisdictional requirements.",
+            "Minimize time spent on administrative tasks related to suit authorizations."
+          ],
+          "painPoints": [
+            "Current DocuSign process for large batches is impractical and generates too many emails.",
+            "High cost associated with per-signature services.",
+            "Concerns about the security and functionality of the existing 'Client Access Web' portal.",
+            "Need for explicit authorization documents rather than affidavits for some jurisdictions."
+          ]
+        },
+        {
+          "name": "Sarah Miller, Internal Legal Administrator",
+          "role": "Client's Legal Department",
+          "goals": [
+            "Streamline the process of queuing accounts for client review.",
+            "Ensure all authorization decisions are accurately logged and auditable.",
+            "Maintain and configure client-specific authorization templates.",
+            "Provide clear oversight of outstanding authorizations."
+          ],
+          "painPoints": [
+            "Lack of a centralized, secure system for managing suit authorizations.",
+            "Difficulty tracking user consent and audit trails for legal actions.",
+            "Manual effort in preparing and distributing authorization requests.",
+            "Need for robust record retention and accessibility for audits."
+          ]
+        },
+        {
+          "name": "David Green, Client Operations Lead",
+          "role": "Operations/Legal Liaison (Speaker 1)",
+          "goals": [
+            "Successfully transition clients from the old portal to the new system.",
+            "Achieve significant cost savings by eliminating per-signature fees.",
+            "Ensure the new system meets all legal and security compliance standards.",
+            "Improve client satisfaction and operational efficiency."
+          ],
+          "painPoints": [
+            "The current 'Client Access Web' portal is insecure and must be sunset.",
+            "High annual costs for existing e-signature solutions are unsustainable.",
+            "Legal concerns arising from the use of affidavits instead of explicit authorizations.",
+            "Urgent need for a replacement system due to existing system's inadequacies."
+          ]
+        }
+      ],
+      "technicalRequirements": {
+        "security": [
+          "Transport Security: HTTPS/TLS for all web interactions.",
+          "Access Control: Unique, expiring, single-use or time-bound access tokens tied to user/client; no persistent login required.",
+          "Consent Capture: Mandatory consent checkbox with recorded audit trail prior to approvals.",
+          "Data Minimization: Only necessary account data shown; no sensitive tax/FTI present.",
+          "Storage Security: Encrypt temporary storage (if used); purge after successful transfer to Disk Server. Controlled write-only channel to client’s shared file server.",
+          "Audit Logs: Immutable logging of actions; include user ID, timestamp, IP, token ID, consent status.",
+          "Signature Integrity: Bind signature and approval metadata within PDF (e.g., embedded signature image plus metadata/stamp)."
+        ],
+        "platforms": [
+          "Web-based application (accessible via modern browsers)",
+          "Deployed within client's existing virtual environment"
+        ],
+        "performance": [
+          "Page load: Under 2 seconds for batches up to 100 accounts.",
+          "Actions (Approve/Deny): Response and visual update under 300 ms.",
+          "PDF Generation: Under 3 seconds per item (asynchronous acceptable with queued confirmation).",
+          "Throughput: Handle multiple clients concurrently (baseline 50 concurrent sessions) without degradation.",
+          "Link Expiration Handling: Immediate invalidation upon expiration; new link issuance within 1 minute of request."
+        ],
+        "integrations": [
+          "Client's Shared File Server/Disk Server (for final PDF storage)",
+          "Client's Collections System (for input/queueing account data - format to be specified, e.g., CSV/JSON/DB)",
+          "Email service (for sending temporary access links and notifications)",
+          "Internal e-signature component/compliant third-party library (to be evaluated/built)"
+        ]
+      }
+    },
+    "TEST_SCENARIOS": {
+      "scenarios": [
+        {
+          "id": "TEST-SA-001",
+          "name": "Client Approver: Successful access via valid temporary link and consent",
+          "type": "e2e",
+          "steps": [
+            {
+              "step": "User opens the email containing the temporary access link.",
+              "expectedResult": "Email client displays the email with the unique link."
+            },
+            {
+              "step": "User clicks the temporary access link.",
+              "expectedResult": "System validates the link, initiates a secure (HTTPS) session, and redirects to the Suit Authorization Portal landing page. Page loads within 2 seconds."
+            },
+            {
+              "step": "User views the landing page, confirming client identity ('UC Health') and the e-signature consent notice.",
+              "expectedResult": "Landing page displays client identity 'UC Health', a list of pending accounts (e.g., 50-100 accounts), and a prominent e-signature consent checkbox/text."
+            },
+            {
+              "step": "User checks the 'I consent to use my adopted e-signature' checkbox.",
+              "expectedResult": "The consent checkbox is marked, and the approve/deny actions become enabled."
+            }
+          ],
+          "priority": "critical",
+          "testData": "Email: client.approver@uchealth.org\nLink: https://suitauth.example.com/access?token=VALID_UNIQUE_TOKEN_123&exp=2024-12-31T23:59:59Z",
+          "description": "Verifies the happy path for a client accessing the suit authorization page using a valid, unexpired temporary link and providing e-signature consent.",
+          "preconditions": [
+            "Client 'UC Health' has pending suit authorizations.",
+            "A unique, unexpired temporary access link has been generated and sent to 'client.approver@uchealth.org'.",
+            "User has not yet provided e-signature consent for this session."
+          ],
+          "relatedFlowId": "flow-client-001",
+          "postconditions": [
+            "User is authenticated for the session via the token.",
+            "Pending suit authorizations for 'UC Health' are displayed.",
+            "E-signature consent is captured for the session, enabling further actions.",
+            "Audit log records link access, IP, and consent acknowledgment."
+          ],
+          "relatedTicketId": ""
+        },
+        {
+          "id": "TEST-SA-002",
+          "name": "Client Approver: Access with expired temporary link",
+          "type": "e2e",
+          "steps": [
+            {
+              "step": "User clicks the expired temporary access link.",
+              "expectedResult": "System identifies the link as expired and displays an 'Link Expired' error message. Option to request a new link is presented."
+            }
+          ],
+          "priority": "high",
+          "testData": "Link: https://suitauth.example.com/access?token=EXPIRED_TOKEN_456&exp=2024-01-01T00:00:00Z",
+          "description": "Verifies that an expired temporary link prevents access and provides appropriate error messaging.",
+          "preconditions": [
+            "A temporary access link was generated but its expiration time has passed."
+          ],
+          "relatedFlowId": "flow-client-001",
+          "postconditions": [
+            "User is not granted access to the suit authorization page.",
+            "Audit log records attempt to access with an expired link."
+          ],
+          "relatedTicketId": ""
+        },
+        {
+          "id": "TEST-SA-003",
+          "name": "Client Approver: Access with invalid/malformed temporary link",
+          "type": "e2e",
+          "steps": [
+            {
+              "step": "User clicks a malformed or invalid temporary access link.",
+              "expectedResult": "System identifies the link as invalid and displays an 'Invalid Link' or 'Access Denied' error message. Option to request a new link may be presented if the token format is somewhat recognizable."
+            }
+          ],
+          "priority": "high",
+          "testData": "Link: https://suitauth.example.com/access?token=INVALID_TOKEN_ABC (missing expiration)\nLink: https://suitauth.example.com/access?token=MALFORMED$$&exp=2024-12-31T23:59:59Z",
+          "description": "Verifies that an invalid or malformed temporary link prevents access and provides appropriate error messaging.",
+          "preconditions": [],
+          "relatedFlowId": "flow-client-001",
+          "postconditions": [
+            "User is not granted access to the suit authorization page.",
+            "Audit log records attempt to access with an invalid link."
+          ],
+          "relatedTicketId": ""
+        },
+        {
+          "id": "TEST-SA-004",
+          "name": "Client Approver: Per-account approval",
+          "type": "e2e",
+          "steps": [
+            {
+              "step": "User locates 'ACC-001' in the batch list and selects the 'Approve' control for that account.",
+              "expectedResult": "The 'Approve' control for ACC-001 is highlighted/selected, and the account's status visibly updates to 'Approved' on the UI. The action response is under 300ms."
+            },
+            {
+              "step": "User confirms the action (if a confirmation modal appears, as per 'bulk approve/deny with safeguards' suggestion).",
+              "expectedResult": "Confirmation is processed."
+            }
+          ],
+          "priority": "critical",
+          "testData": "Account ID: ACC-001 (Debtor: Blake Betcher, Balance: $1,000)",
+          "description": "Verifies that a client can approve a single account from the batch, and the system processes it correctly.",
+          "preconditions": [
+            "User has successfully accessed the suit authorization page via a valid link.",
+            "User has provided e-signature consent.",
+            "The page displays a batch of pending accounts."
+          ],
+          "relatedFlowId": "",
+          "postconditions": [
+            "Account ACC-001 is marked for approval.",
+            "An approval log entry is created for ACC-001, including user, timestamp, IP, link ID, and consent status.",
+            "PDF generation for ACC-001 is asynchronously initiated and queued (expected completion under 3 seconds per item)."
+          ],
+          "relatedTicketId": ""
+        },
+        {
+          "id": "TEST-SA-005",
+          "name": "Client Approver: Per-account denial",
+          "type": "e2e",
+          "steps": [
+            {
+              "step": "User locates 'ACC-002' in the batch list and selects the 'Deny' control for that account.",
+              "expectedResult": "The 'Deny' control for ACC-002 is highlighted/selected, and the account's status visibly updates to 'Denied' on the UI. The action response is under 300ms."
+            },
+            {
+              "step": "User confirms the action (if a confirmation modal appears).",
+              "expectedResult": "Confirmation is processed."
+            }
+          ],
+          "priority": "critical",
+          "testData": "Account ID: ACC-002 (Debtor: Jane Doe, Balance: $500)",
+          "description": "Verifies that a client can deny a single account from the batch, and the system processes it correctly.",
+          "preconditions": [
+            "User has successfully accessed the suit authorization page via a valid link.",
+            "User has provided e-signature consent.",
+            "The page displays a batch of pending accounts."
+          ],
+          "relatedFlowId": "",
+          "postconditions": [
+            "Account ACC-002 is marked for denial.",
+            "A denial log entry is created for ACC-002, including user, timestamp, IP, link ID, and consent status."
+          ],
+          "relatedTicketId": ""
+        },
+        {
+          "id": "TEST-SA-006",
+          "name": "Client Approver: Bulk 'Approve All' action",
+          "type": "e2e",
+          "steps": [
+            {
+              "step": "User clicks the 'Approve All' button/control.",
+              "expectedResult": "A confirmation modal appears, asking the user to confirm the bulk action."
+            },
+            {
+              "step": "User confirms the 'Approve All' action.",
+              "expectedResult": "All 75 accounts in the batch are visibly updated to 'Approved' status on the UI. The action response is under 300ms."
+            }
+          ],
+          "priority": "high",
+          "testData": "Batch Size: 75 pending accounts.",
+          "description": "Verifies that the 'Approve All' functionality correctly marks all displayed accounts for approval.",
+          "preconditions": [
+            "User has successfully accessed the suit authorization page via a valid link.",
+            "User has provided e-signature consent.",
+            "The page displays a batch of 50-100 pending accounts."
+          ],
+          "relatedFlowId": "",
+          "postconditions": [
+            "All 75 accounts are marked for approval.",
+            "Approval log entries are created for each account.",
+            "PDF generation for all approved accounts is asynchronously initiated and queued."
+          ],
+          "relatedTicketId": ""
+        },
+        {
+          "id": "TEST-SA-007",
+          "name": "PDF Generation and Storage upon Approval",
+          "type": "integration",
+          "steps": [
+            {
+              "step": "System processes the approval for ACC-003.",
+              "expectedResult": "PDF suit authorization document for ACC-003 is generated using the 'UC Health' template, populated with ACC-003 data, and includes the 'Client Approver' e-signature and consent acknowledgment."
+            },
+            {
+              "step": "System attempts to store the generated PDF to the client's shared file server/Disk Server.",
+              "expectedResult": "The PDF for ACC-003 is successfully stored on the 'UC Health' Disk Server with correct file naming and metadata. The operation is reliable."
+            },
+            {
+              "step": "System attempts to purge the temporary storage location used during PDF generation.",
+              "expectedResult": "All temporary artifacts related to ACC-003's PDF generation are securely deleted from temporary storage."
+            }
+          ],
+          "priority": "critical",
+          "testData": "Account ID: ACC-003 (Debtor: John Smith, Balance: $1,500)\nClient: UC Health\nUser E-signature: 'Client Approver' (generic text signature)",
+          "description": "Verifies that an approved account triggers PDF generation, correct e-signature application, and secure storage to the Disk Server with temporary storage purge.",
+          "preconditions": [
+            "An account (ACC-003) has been approved by a client with an adopted e-signature.",
+            "Client 'UC Health' has a configured PDF template.",
+            "The system has a write-only channel to the client's Disk Server."
+          ],
+          "relatedFlowId": "",
+          "postconditions": [
+            "A compliant PDF authorization document for ACC-003 exists on the client's Disk Server.",
+            "Temporary storage is clean of ACC-003's PDF generation artifacts.",
+            "Audit log records PDF generation and storage event."
+          ],
+          "relatedTicketId": ""
+        },
+        {
+          "id": "TEST-SA-008",
+          "name": "E-signature setup: Adopt generic signature",
+          "type": "e2e",
+          "steps": [
+            {
+              "step": "User navigates to the 'E-signature Setup' section.",
+              "expectedResult": "Options for 'Generic Signature' and 'Upload Image' are displayed."
+            },
+            {
+              "step": "User selects 'Adopt Generic Signature' and confirms.",
+              "expectedResult": "A generic e-signature (e.g., 'Jane Q. Approver') is generated and associated with the user's profile."
+            }
+          ],
+          "priority": "high",
+          "testData": "User Name: Jane Q. Approver",
+          "description": "Verifies the process for a user to adopt a generic e-signature for their profile.",
+          "preconditions": [
+            "User is accessing their profile settings or is prompted for signature setup during first access."
+          ],
+          "relatedFlowId": "",
+          "postconditions": [
+            "User profile has an associated generic e-signature.",
+            "Audit log records signature adoption."
+          ],
+          "relatedTicketId": ""
+        },
+        {
+          "id": "TEST-SA-009",
+          "name": "Audit Log: Verify critical actions are recorded",
+          "type": "integration",
+          "steps": [
+            {
+              "step": "Retrieve audit log entries for 'VALID_UNIQUE_TOKEN_123' and 'ACC-004'.",
+              "expectedResult": "Log entries exist for:\n1. Link Access (User ID, Timestamp, IP, Link ID)\n2. Consent Acknowledgment (User ID, Timestamp, IP, Link ID, Consent Status: TRUE)\n3. Account ACC-004 Approval (User ID, Timestamp, IP, Link ID, Account ID: ACC-004, Action: Approve)\nEach entry should be immutable and contain all specified metadata."
+            }
+          ],
+          "priority": "high",
+          "testData": "User IP: 192.168.1.100\nLink ID: VALID_UNIQUE_TOKEN_123\nAccount ID: ACC-004",
+          "description": "Verifies that critical user actions and system events are immutably logged with required details.",
+          "preconditions": [
+            "Database is set up with an `AuditLog` table (TICKET-INFRA-2).",
+            "A client has performed actions: accessed link, consented, approved an account, denied an account."
+          ],
+          "relatedFlowId": "",
+          "postconditions": [
+            "All critical actions are verifiably logged and retrievable.",
+            "Log entries contain complete audit trail data."
+          ],
+          "relatedTicketId": "TICKET-INFRA-2"
+        },
+        {
+          "id": "TEST-SA-010",
+          "name": "Infrastructure: Basic Web Server Accessibility (Smoke Test)",
+          "type": "smoke",
+          "steps": [
+            {
+              "step": "Access the root URL of the web server via a browser.",
+              "expectedResult": "A 'Hello World' page or basic landing page is displayed successfully, indicating the server is running and accessible."
+            }
+          ],
+          "priority": "critical",
+          "testData": "Server URL: http://localhost:3000 (or configured dev URL)",
+          "description": "Verifies the basic web server is running and can serve a 'Hello World' page.",
+          "preconditions": [
+            "TICKET-INFRA-1 has been completed."
+          ],
+          "relatedFlowId": "",
+          "postconditions": [
+            "Web server is confirmed operational."
+          ],
+          "relatedTicketId": "TICKET-INFRA-1"
+        },
+        {
+          "id": "TEST-SA-011",
+          "name": "Infrastructure: Database Connection and Table Existence (Smoke Test)",
+          "type": "smoke",
+          "steps": [
+            {
+              "step": "Execute a simple query to verify database connectivity and list tables (e.g., ORM connection test or `SHOW TABLES`).",
+              "expectedResult": "The application successfully connects to the database, and all specified core tables (`Accounts`, `Clients`, `Users`, `ESignatures`, `AuthorizationDecisions`, `AccessLinks`, `AuditLog`) are present."
+            }
+          ],
+          "priority": "critical",
+          "testData": "Database connection string: (configured in .env)\nExpected Tables: `Accounts`, `Clients`, `Users`, `ESignatures`, `AuthorizationDecisions`, `AccessLinks`, `AuditLog`",
+          "description": "Verifies that the application can connect to the database and that core tables exist.",
+          "preconditions": [
+            "TICKET-INFRA-2 has been completed.",
+            "Database instance is running and accessible."
+          ],
+          "relatedFlowId": "",
+          "postconditions": [
+            "Database connectivity and schema integrity are confirmed for core tables."
+          ],
+          "relatedTicketId": "TICKET-INFRA-2"
+        },
+        {
+          "id": "TEST-SA-012",
+          "name": "Security: HTTPS/TLS Enforcement",
+          "type": "e2e",
+          "steps": [
+            {
+              "step": "Attempt to access the application using HTTP (e.g., http://suitauth.example.com/access?token=...).",
+              "expectedResult": "The browser is automatically redirected to the HTTPS version (https://suitauth.example.com/access?token=...) and displays a secure connection indicator (e.g., padlock icon)."
+            }
+          ],
+          "priority": "high",
+          "testData": "URL: http://suitauth.example.com/ (attempting insecure access)",
+          "description": "Verifies that all web interactions are secured using HTTPS/TLS.",
+          "preconditions": [
+            "Web server is configured for HTTPS."
+          ],
+          "relatedFlowId": "",
+          "postconditions": [
+            "All web traffic is encrypted via HTTPS/TLS."
+          ],
+          "relatedTicketId": ""
+        },
+        {
+          "id": "TEST-SA-013",
+          "name": "Performance: Page Load Time for Large Batch",
+          "type": "e2e",
+          "steps": [
+            {
+              "step": "User clicks the temporary access link to load the suit authorization page.",
+              "expectedResult": "The page, displaying 100 accounts, loads completely and is interactive within 2 seconds."
+            }
+          ],
+          "priority": "medium",
+          "testData": "Batch Size: 100 accounts",
+          "description": "Verifies that the suit authorization page loads within performance targets for a large batch of accounts.",
+          "preconditions": [
+            "User has a valid temporary link.",
+            "Client has a batch of 100 pending accounts queued for review."
+          ],
+          "relatedFlowId": "flow-client-001",
+          "postconditions": [
+            "Page load performance meets the specified target for maximum batch size."
+          ],
+          "relatedTicketId": ""
+        },
+        {
+          "id": "TEST-SA-014",
+          "name": "Client Approver: Return to session with new link",
+          "type": "e2e",
+          "steps": [
+            {
+              "step": "User clicks the new temporary access link.",
+              "expectedResult": "System validates the new link and redirects to the Suit Authorization Portal landing page, displaying the pending accounts for 'UC Health'."
+            },
+            {
+              "step": "User provides e-signature consent.",
+              "expectedResult": "Approve/deny actions are enabled."
+            }
+          ],
+          "priority": "high",
+          "testData": "Email: client.approver@uchealth.org\nNew Link: https://suitauth.example.com/access?token=NEW_UNIQUE_TOKEN_789&exp=2024-12-31T23:59:59Z",
+          "description": "Verifies that a user can return to their pending authorizations with a new link if the previous one expired or was used.",
+          "preconditions": [
+            "Client 'UC Health' has pending suit authorizations.",
+            "Previous link for 'client.approver@uchealth.org' has expired or been used.",
+            "A new, unique, unexpired temporary access link has been generated and sent to 'client.approver@uchealth.org'."
+          ],
+          "relatedFlowId": "",
+          "postconditions": [
+            "User can successfully resume reviewing pending authorizations with a new link.",
+            "Audit log records access via the new link."
+          ],
+          "relatedTicketId": ""
+        },
+        {
+          "id": "TEST-SA-015",
+          "name": "Client Approver: Attempt to approve/deny without e-signature consent",
+          "type": "e2e",
+          "steps": [
+            {
+              "step": "User attempts to select 'Approve' or 'Deny' for ACC-005.",
+              "expectedResult": "The system prevents the action and displays a clear error message or prompt, indicating that e-signature consent is required before proceeding."
+            }
+          ],
+          "priority": "high",
+          "testData": "Account ID: ACC-005 (Debtor: Test Debtor, Balance: $750)",
+          "description": "Verifies that the system prevents approval/denial actions if the user has not explicitly provided e-signature consent.",
+          "preconditions": [
+            "User has successfully accessed the suit authorization page via a valid link.",
+            "User has NOT checked the e-signature consent checkbox.",
+            "The page displays a batch of pending accounts."
+          ],
+          "relatedFlowId": "",
+          "postconditions": [
+            "No approval/denial action is processed without explicit consent.",
+            "User is guided to provide consent."
+          ],
+          "relatedTicketId": ""
+        }
+      ],
+      "coverageNotes": "This test suite aims to provide comprehensive coverage across functional and non-functional requirements. It prioritizes critical user flows (e.g., link access, core approval/denial, PDF generation) and essential infrastructure tests. \n\n**Major User Flows Covered:**\n*   Client access via temporary link (happy path and various error conditions).\n*   Per-account and bulk approval/denial actions.\n*   E-signature consent capture.\n*   PDF generation and secure storage.\n\n**Test Types and Scope:**\n*   **E2E tests** cover full user journeys from link access to action completion, including UI interactions and backend processing. They target the 'Client Approver' role primarily.\n*   **Integration tests** focus on the interaction between components like PDF generation, storage to the Disk Server, and audit logging, ensuring data integrity and correct system behavior.\n*   **Smoke tests** are included for basic infrastructure validation (web server up, database connected, core tables exist) linked to the initial development tickets.\n\n**Edge Cases and Error Handling:**\n*   Expired/invalid links, attempts to act without consent, and basic failure scenarios for PDF generation/storage are addressed.\n*   Further detailed error handling for specific integration points (e.g., Disk Server unavailability, template parsing errors) would be covered in dedicated integration tests as those features are developed.\n\n**Test Data:** Specific examples of links, account IDs, and user profiles are provided to make scenarios concrete.\n\n**Priority:** Scenarios are categorized by priority, ensuring critical path and high-impact features are tested first.\n\n**Gaps for Future Test Planning:**\n*   Detailed tests for Admin capabilities (uploading accounts, managing templates, link regeneration) will be developed as those features mature.\n*   Comprehensive load testing for scalability targets (50 concurrent sessions, 100-account batches) will require a separate performance testing plan and dedicated tools.\n*   Reminder/notification workflow specifics are not yet defined in the PRD, so tests for this feature will be added once requirements are clearer.\n*   More granular unit tests for individual functions (e.g., token validation logic, e-signature rendering component) would be part of developer testing, complementing these higher-level scenarios.\n*   Client-specific configurations (e.g., 'billing indicators') will require specific test cases once their impact on the workflow is defined."
+    }
+  }
+}
